@@ -1,31 +1,41 @@
-import {Injectable} from '@nestjs/common';
-import {InjectRepository} from '@nestjs/typeorm';
-import { Repository} from 'typeorm';
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
-import {Car} from './cars.entity.js';
+import { Car } from './cars.entity.js';
 
 @Injectable()
 class CarsRepository {
-    constructor(
-        @InjectRepository(Car)
+  constructor(
+    @InjectRepository(Car)
     private readonly repository: Repository<Car>,
-    ){}
+  ) {}
 
-    async save (car: Car): Promise<Car> {
-    return this.repository.save(car)
-    }
+  async save(car: Car): Promise<Car> {
+    return this.repository.save(car);
+  }
 
-    async findAllActive():Promise<Car[]> {
-        return this.repository.findBy({active: true})
-    }
+  async findAllActive(): Promise<Car[]> {
+    return this.repository.find({
+      where: { active: true },
+      relations: {
+        owner: true,
+      },
+    });
+  }
 
-    async findById(id:number): Promise<Car | null> {
-        return this.repository.findOneBy({id})
-    }
+  async findById(id: number): Promise<Car | null> {
+    return this.repository.findOne({
+      where: { id },
+      relations: {
+        owner: true,
+      },
+    });
+  }
 
-    async deleteById(id:number): Promise<void> {
-        await this.repository.delete(id)
-    }
+  async deleteById(id: number): Promise<void> {
+    await this.repository.delete(id);
+  }
 }
 
-export {CarsRepository};
+export { CarsRepository };
